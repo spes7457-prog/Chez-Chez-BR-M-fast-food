@@ -1,0 +1,724 @@
+<title>Chez Brïm</title>
+<meta name="claude:search" content="Site vitrine d'un restaurant fast-food de Lomé, au Togo, pensé d'abord pour le téléphone. On y trouve les plats en photos, le menu complet avec filtre par catégorie et prix en francs CFA, l'adresse, les pages Facebook, Instagram et TikTok, et un bouton WhatsApp pour commander. Design sombre noir et orange, avec animations douces.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+  /* Concept: la carte du resto en noir et orange, comme son logo. Pensé mobile d'abord (colonne unique), puis 2 et 3 colonnes. Une seule action mise en avant: commander sur WhatsApp. */
+  :root {
+    --bg: #0f0b09;
+    --bg-2: #17100c;
+    --card: #1c1410;
+    --line: #34271d;
+    --fg: #f7eee4;
+    --muted: #c0b0a0;
+    --accent: #ff7b1c;
+    --accent-2: #ffb23e;
+    --accent-ink: #1a0c03;
+    --wa-top: #0e8a41;
+    --wa-bot: #0a6e34;
+    --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
+    --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Bande sous la barre système du téléphone, pour l'en-tête fixe */
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--bg); }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+  section { scroll-margin-top: 76px; padding-block: 56px 0; }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.012em; line-height: 1.02; margin: 0; text-wrap: balance; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px;
+    padding: 6px 12px; border-radius: 999px;
+    font: 700 0.72rem/1 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent-2); border: 1px solid rgba(255, 178, 62, 0.28); background: rgba(255, 178, 62, 0.07);
+  }
+  .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  /* ---------- Boutons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 48px; padding: 0 22px; border-radius: 12px;
+    font: 600 0.96rem/1 var(--font-body); letter-spacing: 0.005em;
+    text-decoration: none; border: 1px solid transparent; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.2s var(--ease), box-shadow 0.25s var(--ease), background 0.2s, border-color 0.2s;
+  }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+  .btn-wa {
+    color: #fff; background: linear-gradient(180deg, var(--wa-top), var(--wa-bot));
+    box-shadow: 0 10px 22px -8px rgba(14, 138, 65, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+  .btn-wa:hover { box-shadow: 0 14px 28px -8px rgba(14, 138, 65, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+  .btn-ghost { color: var(--fg); background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.14); }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 123, 28, 0.75); }
+  .btn-ghost .wa-ico { color: #3ddc84; }
+  .btn-sm { min-height: 42px; padding: 0 16px; font-size: 0.9rem; border-radius: 10px; }
+  .btn-block { width: 100%; }
+
+  /* ---------- En-tête ---------- */
+  .hdr {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
+    background: rgba(15, 11, 9, 0.82);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-bottom: 1px solid transparent; transition: border-color 0.3s, background 0.3s;
+  }
+  .hdr.scrolled { border-bottom-color: var(--line); background: rgba(15, 11, 9, 0.94); }
+  .hdr-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
+  .hdr-logo img { height: 46px; width: auto; }
+  .hdr-right { display: flex; align-items: center; gap: 10px; }
+  .links { display: none; }
+  .burger {
+    width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--fg);
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer;
+  }
+  .burger span { display: block; width: 18px; height: 2px; background: currentColor; border-radius: 2px; transition: transform 0.25s var(--ease), opacity 0.2s; }
+  .burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .panel { position: absolute; left: 0; right: 0; top: 100%; background: var(--bg-2); border-bottom: 1px solid var(--line); box-shadow: 0 24px 40px rgba(0, 0, 0, 0.5); animation: drop 0.28s var(--ease) both; }
+  .panel-in { display: grid; gap: 4px; padding-block: 12px 18px; }
+  .panel a.pl { display: flex; align-items: center; justify-content: space-between; min-height: 50px; text-decoration: none; font-weight: 600; font-size: 1.05rem; border-bottom: 1px solid var(--line); }
+  .panel .btn { margin-top: 14px; }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; overflow-x: clip; padding-block: 24px 36px; }
+  .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 55% at 85% 8%, rgba(255, 123, 28, 0.2), transparent 70%), radial-gradient(40% 40% at 0% 100%, rgba(229, 64, 29, 0.12), transparent 70%); }
+  .hero-grid { position: relative; display: grid; gap: 34px; align-items: center; }
+  .hero h1 { font-size: clamp(2.4rem, 10vw, 5.2rem); }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .lead { font-size: 1.08rem; color: var(--muted); max-width: 46ch; margin: 18px 0 26px; }
+  .cta-row { display: grid; gap: 12px; }
+  .hero-photo { position: relative; margin: 0 12px 12px 0; max-width: 480px; animation: floaty 7s ease-in-out infinite; }
+  .hero-photo::before { content: ""; position: absolute; inset: 14px -12px -12px 14px; border: 2px solid var(--accent); border-radius: 18px; z-index: 0; opacity: 0.85; }
+  .hero-photo img { position: relative; z-index: 1; width: 100%; aspect-ratio: 4 / 4.3; object-fit: cover; object-position: center 55%; border-radius: 18px; }
+  .sticker {
+    position: absolute; z-index: 2; left: -6px; bottom: 22px;
+    background: var(--accent); color: var(--accent-ink);
+    font: 400 1.25rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.02em;
+    padding: 11px 15px; border-radius: 10px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    transform: rotate(-4deg); animation: wobble 4.5s ease-in-out infinite;
+  }
+
+  /* ---------- Infos clés ---------- */
+  .tiles { display: grid; gap: 12px; padding-block: 8px 0; }
+  .tile { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); min-width: 0; }
+  .tile .ic { flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; color: var(--accent); background: rgba(255, 123, 28, 0.12); }
+  .tile .ic svg { width: 24px; height: 24px; }
+  .tile b { display: block; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .tile span { display: block; font-weight: 600; overflow-wrap: anywhere; }
+
+  /* ---------- Bandeau défilant ---------- */
+  .marquee { margin-top: 48px; background: var(--accent); color: var(--accent-ink); overflow: hidden; border-block: 1px solid rgba(0, 0, 0, 0.2); }
+  .track { display: flex; width: max-content; animation: slide 34s linear infinite; }
+  .track span { display: inline-flex; align-items: center; gap: 22px; padding: 12px 11px 12px 0; font: 400 1.15rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+  .track span::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ink); opacity: 0.55; margin-left: 11px; }
+
+  /* ---------- En-têtes de section ---------- */
+  .section-head { margin-bottom: 26px; max-width: 60ch; }
+  .section-head h2 { font-size: clamp(2rem, 8vw, 3.2rem); }
+  .section-head p { color: var(--muted); margin: 12px 0 0; }
+
+  /* ---------- Plats ---------- */
+  .dishes { display: grid; gap: 16px; }
+  .dish { display: flex; flex-direction: column; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; transition: transform 0.3s var(--ease), border-color 0.3s, box-shadow 0.3s; }
+  .dish:hover { transform: translateY(-5px); border-color: rgba(255, 123, 28, 0.55); box-shadow: 0 22px 40px -22px rgba(255, 123, 28, 0.45); }
+  .dish .ph { position: relative; overflow: hidden; }
+  .dish .ph img { width: 100%; aspect-ratio: 4 / 3.5; object-fit: cover; object-position: center 58%; transition: transform 0.7s var(--ease); }
+  .dish:hover .ph img { transform: scale(1.07); }
+  .dish .tag { position: absolute; left: 12px; top: 12px; padding: 7px 12px; border-radius: 999px; background: rgba(15, 11, 9, 0.8); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--accent-2); font-weight: 700; font-size: 0.85rem; font-variant-numeric: tabular-nums; border: 1px solid rgba(255, 178, 62, 0.25); }
+  .dish-body { display: flex; flex-direction: column; gap: 8px; flex: 1; padding: 16px 16px 18px; min-width: 0; }
+  .dish h3 { font-size: 1.5rem; }
+  .dish p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .dish .btn { margin-top: auto; }
+  .dish-body > p { margin-bottom: 8px; }
+
+  /* ---------- Menu ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .chip { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: 600 0.88rem/1 var(--font-body); cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s var(--ease); }
+  .chip:hover { color: var(--fg); border-color: rgba(255, 123, 28, 0.6); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .menu-grid { display: grid; gap: 16px; }
+  .cat { background: var(--bg-2); border: 1px solid var(--line); border-radius: 18px; padding: 20px 16px 10px; min-width: 0; }
+  .cat.in { animation: fadeUp 0.5s var(--ease) both; }
+  .cat h3 { font-size: 1.55rem; color: var(--accent); padding-bottom: 12px; border-bottom: 2px solid var(--accent); margin-bottom: 4px; }
+  .cat ul { list-style: none; margin: 0; padding: 0; }
+  .cat li { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 11px 8px; margin-inline: -8px; border-bottom: 1px dashed var(--line); border-radius: 8px; transition: background 0.2s; }
+  .cat li:hover { background: rgba(255, 123, 28, 0.08); }
+  .cat li:last-child { border-bottom: 0; }
+  .cat .name { min-width: 0; font-weight: 500; }
+  .cat .name small { display: block; color: var(--muted); font-size: 0.82rem; font-weight: 400; }
+  .cat .p { font-weight: 700; color: var(--accent-2); font-variant-numeric: tabular-nums; text-align: right; flex: none; max-width: 52%; }
+  .menu-note { margin: 20px 0 0; color: var(--muted); font-size: 0.92rem; }
+
+  /* ---------- Le resto ---------- */
+  .place-grid { display: grid; gap: 28px; align-items: start; }
+  .photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .photos figure { margin: 0; overflow: hidden; border-radius: 18px; position: relative; }
+  .photos img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; transition: transform 0.7s var(--ease); }
+  .photos figure:hover img { transform: scale(1.05); }
+  .photos figcaption { position: absolute; left: 10px; bottom: 10px; padding: 6px 11px; border-radius: 999px; background: rgba(15, 11, 9, 0.78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 0.8rem; font-weight: 600; }
+  .info { display: grid; gap: 14px; }
+  .info h2 { font-size: clamp(2rem, 8vw, 3.2rem); }
+  .info-item { padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+  .info-item h3 { font: 700 0.78rem/1 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-2); margin-bottom: 8px; }
+  .info-item p { margin: 0; }
+
+  /* ---------- Réseaux ---------- */
+  .social-grid { display: grid; gap: 16px; }
+  .soc { --brand: #fff; display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); min-width: 0; position: relative; overflow: hidden; transition: transform 0.3s var(--ease), border-color 0.3s; }
+  .soc::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--brand-bg, var(--brand)); }
+  .soc:hover { transform: translateY(-5px); border-color: var(--brand); }
+  .soc-top { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .avatar { position: relative; flex: none; width: 72px; height: 72px; }
+  .avatar > img { width: 100%; height: 100%; border-radius: 50%; object-fit: contain; padding: 11px; background: #000; border: 2px solid var(--accent); }
+  .badge { position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; border: 2px solid var(--card); background: var(--brand-bg, var(--brand)); }
+  .badge svg { width: 16px; height: 16px; }
+  .soc-id { min-width: 0; }
+  .soc-id strong { display: block; font-size: 1.02rem; overflow-wrap: anywhere; line-height: 1.25; }
+  .soc-id span { display: block; color: var(--muted); font-size: 0.88rem; }
+  .soc p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .soc .btn { margin-top: auto; }
+  .soc.facebook { --brand: #1877f2; }
+  .soc.instagram { --brand: #d6249f; --brand-bg: linear-gradient(45deg, #fdb94a, #fd5949 40%, #d6249f 70%, #7b3fe4); }
+  .soc.tiktok { --brand: #25f4ee; --brand-bg: linear-gradient(90deg, #25f4ee, #fe2c55); }
+  .soc.tiktok .badge { background: #111; border-color: #fff; }
+
+  /* ---------- Appel final ---------- */
+  .order { margin-top: 64px; padding-block: 52px; background: radial-gradient(70% 120% at 100% 0%, rgba(255, 123, 28, 0.16), transparent 65%), var(--bg-2); border-block: 1px solid var(--line); }
+  .order-inner { display: grid; gap: 26px; align-items: center; }
+  .order h2 { font-size: clamp(2.2rem, 9vw, 3.8rem); }
+  .order p { color: var(--muted); margin: 12px 0 0; }
+  .number { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+  .number strong { font: 400 1.8rem/1 var(--font-display); letter-spacing: 0.04em; color: var(--accent-2); user-select: all; }
+
+  /* ---------- Pied de page ---------- */
+  footer { padding-block: 34px 112px; color: var(--muted); font-size: 0.9rem; }
+  .foot { display: grid; gap: 18px; justify-items: start; }
+  .foot img { height: 44px; width: auto; }
+  .foot p { margin: 0; }
+  .ficons { display: flex; gap: 10px; }
+  .ficons a { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); color: var(--fg); transition: transform 0.2s var(--ease), background 0.2s, border-color 0.2s; }
+  .ficons a:hover { transform: translateY(-3px); border-color: var(--accent); background: rgba(255, 123, 28, 0.12); }
+  .ficons svg { width: 20px; height: 20px; }
+
+  /* ---------- Bouton WhatsApp flottant ---------- */
+  .fab {
+    position: fixed; z-index: 45; width: 60px; height: 60px; border-radius: 50%;
+    right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    display: grid; place-items: center; color: #fff; text-decoration: none;
+    background: linear-gradient(145deg, #2bd16f, #0f9a4a);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    transition: transform 0.25s var(--ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fab svg { width: 30px; height: 30px; position: relative; }
+  .fab::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #2bd16f; animation: pulse 2.6s ease-out infinite; }
+  .fab:hover { transform: scale(1.08); }
+
+  /* ---------- Révélation au défilement ---------- */
+  .rv { transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); transition-delay: var(--d, 0ms); }
+  .rv-pre { opacity: 0.3; transform: translateY(34px); }
+  .rise { animation: rise 0.85s var(--ease) both; animation-delay: calc(var(--i, 0) * 100ms); }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes drop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+  @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+  @keyframes wobble { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-1.5deg) translateY(-3px); } }
+  @keyframes slide { to { transform: translateX(-50%); } }
+  @keyframes pulse { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(1.7); opacity: 0; } }
+
+  /* ---------- Tablette ---------- */
+  @media (min-width: 640px) {
+    section { padding-block: 72px 0; }
+    .cta-row { display: flex; flex-wrap: wrap; }
+    .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tile { flex-direction: column; align-items: flex-start; }
+    .dishes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .dish:last-child { grid-column: span 2; }
+    .dish:last-child .ph img { aspect-ratio: 16 / 8; }
+    .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .cat { padding: 22px 22px 12px; }
+    .social-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .order-inner { grid-template-columns: 1fr auto; }
+    .foot { grid-template-columns: auto 1fr auto; align-items: center; justify-items: start; }
+  }
+  /* ---------- Ordinateur ---------- */
+  @media (min-width: 960px) {
+    .hdr-logo img { height: 52px; }
+    .links { display: flex; align-items: center; gap: 28px; }
+    .links a { text-decoration: none; font-weight: 600; font-size: 0.95rem; color: var(--muted); position: relative; padding-block: 8px; transition: color 0.2s; }
+    .links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.3s var(--ease); }
+    .links a:hover { color: var(--fg); }
+    .links a:hover::after { transform: scaleX(1); }
+    .burger, .panel { display: none !important; }
+    .hero { padding-block: 48px 56px; }
+    .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 56px; }
+    .hero-photo img { aspect-ratio: 4 / 4.6; }
+    .sticker { font-size: 1.5rem; left: -22px; }
+    .dishes { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .dish { grid-column: span 2; }
+    .dish:nth-child(n+4) { grid-column: span 3; }
+    .dish:last-child { grid-column: span 3; }
+    .dish .ph img { aspect-ratio: 4 / 4.4; }
+    .dish:nth-child(n+4) .ph img { aspect-ratio: 16 / 10; }
+    .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .place-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 44px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .track { flex-wrap: wrap; width: auto; }
+  }
+</style>
+
+<header class="hdr" id="hdr">
+  <div class="wrap hdr-in">
+    <a class="hdr-logo" href="#haut" data-scroll aria-label="Chez Brïm, accueil"><img src="img/logo.png" alt="Chez Brïm, Eza Vivi Tobaaa" width="72" height="46"></a>
+    <nav class="links" aria-label="Navigation">
+      <a href="#plats" data-scroll>Plats</a>
+      <a href="#menu" data-scroll>Menu</a>
+      <a href="#lieu" data-scroll>Le resto</a>
+      <a href="#reseaux" data-scroll>Réseaux</a>
+    </nav>
+    <div class="hdr-right">
+      <a class="btn btn-wa btn-sm" data-wa data-msg="Bonjour Chez Brïm, je voudrais passer une commande." target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#wa-glyph"/></svg>
+        Commander
+      </a>
+      <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="panel"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="panel" id="panel" hidden>
+    <div class="wrap panel-in">
+      <a class="pl" href="#plats" data-scroll>Plats</a>
+      <a class="pl" href="#menu" data-scroll>Menu</a>
+      <a class="pl" href="#lieu" data-scroll>Le resto</a>
+      <a class="pl" href="#reseaux" data-scroll>Réseaux</a>
+      <a class="btn btn-wa btn-block" data-wa data-msg="Bonjour Chez Brïm, je voudrais passer une commande." target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#wa-glyph"/></svg>
+        Commander sur WhatsApp
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="haut">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow rise" style="--i:0">Fast-food · Bê Kpota, Lomé</p>
+        <h1 class="rise" style="--i:1">Fast-food et plats du pays, <em>livrés chauds</em> partout à Lomé</h1>
+        <p class="lead rise" style="--i:2">Burgers, shawarma, poulet KFC, poisson braisé, djékoumé et pinon. Écrivez-nous sur WhatsApp, on prépare et on vous livre.</p>
+        <div class="cta-row rise" style="--i:3">
+          <a class="btn btn-wa" data-wa data-msg="Bonjour Chez Brïm, je voudrais passer une commande." target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#wa-glyph"/></svg>
+            Commander sur WhatsApp
+          </a>
+          <a class="btn btn-ghost" href="#menu" data-scroll>Voir le menu</a>
+        </div>
+      </div>
+      <figure class="hero-photo rise" style="--i:2">
+        <img src="img/burger-planche.jpg" alt="Burger, ailes de poulet grillées, frites et une canette de Fanta sur une planche en bois" width="382" height="510">
+        <span class="sticker">Eza vivi tobaaa</span>
+      </figure>
+    </div>
+    <div class="wrap tiles rise" style="--i:4">
+      <div class="tile">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg></span>
+        <div><b>Livraison</b><span>Partout à Lomé</span></div>
+      </div>
+      <div class="tile">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>
+        <div><b>Commandes</b><span>92 03 02 29</span></div>
+      </div>
+      <div class="tile">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+        <div><b>Adresse</b><span>Bê Kpota, en face de la crémerie Bamudas</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
+
+  <section id="plats">
+    <div class="wrap">
+      <div class="section-head rv">
+        <p class="eyebrow">Nos plats</p>
+        <h2>Ce qui sort de la cuisine</h2>
+        <p>Une sélection de la maison. Touchez « Commander » pour envoyer le plat directement sur WhatsApp.</p>
+      </div>
+      <div class="dishes" id="dishes"></div>
+    </div>
+  </section>
+
+  <section id="menu">
+    <div class="wrap">
+      <div class="section-head rv">
+        <p class="eyebrow">Le menu</p>
+        <h2>Toute la carte, prix en francs CFA</h2>
+      </div>
+      <div class="chips rv" id="chips" role="group" aria-label="Filtrer le menu par catégorie"></div>
+      <div class="menu-grid" id="menu-grid"></div>
+      <p class="menu-note rv">Plusieurs prix sur une ligne : plusieurs tailles de portion. Pour le choix, écrivez-nous sur WhatsApp.</p>
+    </div>
+  </section>
+
+  <section id="lieu">
+    <div class="wrap place-grid">
+      <div class="photos">
+        <figure class="rv">
+          <img src="img/facade.jpg" alt="Terrasse de Chez Brïm le soir, avec guirlandes lumineuses et enseigne Fast Food" width="382" height="510" loading="lazy">
+          <figcaption>La terrasse, le soir</figcaption>
+        </figure>
+        <figure class="rv" style="--d:120ms">
+          <img src="img/salle.jpg" alt="Salle intérieure orange et noir vue depuis la terrasse" width="382" height="510" loading="lazy">
+          <figcaption>La salle</figcaption>
+        </figure>
+      </div>
+      <div class="info">
+        <div class="rv">
+          <p class="eyebrow">Le resto</p>
+          <h2>Passez nous voir</h2>
+        </div>
+        <div class="info-item rv" style="--d:60ms">
+          <h3>Adresse</h3>
+          <p>Bê Kpota, en face de la crémerie Bamudas, à Lomé.</p>
+        </div>
+        <div class="info-item rv" style="--d:120ms">
+          <h3>Livraison</h3>
+          <p>Nous livrons partout à Lomé. Passez commande par WhatsApp avec votre quartier.</p>
+        </div>
+        <div class="info-item rv" style="--d:180ms">
+          <h3>Horaires</h3>
+          <p>Demandez-nous sur WhatsApp, on vous répond vite.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reseaux">
+    <div class="wrap">
+      <div class="section-head rv">
+        <p class="eyebrow">Réseaux sociaux</p>
+        <h2>Suivez Chez Brïm</h2>
+        <p>Retrouvez le restaurant sur Facebook, Instagram et TikTok.</p>
+      </div>
+      <div class="social-grid" id="social-grid"></div>
+    </div>
+  </section>
+
+  <div class="order">
+    <div class="wrap order-inner">
+      <div class="rv">
+        <h2>Une faim de loup ?</h2>
+        <p>Envoyez votre commande et votre quartier. On s'occupe du reste.</p>
+        <div class="number">
+          <strong id="number">+228 92 03 02 29</strong>
+          <button class="btn btn-ghost btn-sm" type="button" id="copy">Copier le numéro</button>
+        </div>
+      </div>
+      <a class="btn btn-wa rv" style="--d:100ms" data-wa data-msg="Bonjour Chez Brïm, je voudrais passer une commande." target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#wa-glyph"/></svg>
+        Commander sur WhatsApp
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <img src="img/logo.png" alt="Chez Brïm" width="68" height="44">
+    <p>© 2026 Chez Brïm, restaurant à Lomé, Togo</p>
+    <div class="ficons" id="ficons"></div>
+  </div>
+</footer>
+
+<a class="fab" data-wa data-msg="Bonjour Chez Brïm, je voudrais passer une commande." target="_blank" rel="noopener" aria-label="Commander sur WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#wa-glyph"/></svg>
+</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><path id="wa-glyph" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></defs>
+</svg>
+
+<script>
+  // Numéro WhatsApp du service client (format international, sans + ni espaces)
+  var WA_NUMBER = "22892030229";
+  var F = " F";
+  var WA_ICON = '<svg class="wa-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#wa-glyph"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  // Icônes des réseaux
+  var ICONS = {
+    facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>'
+  };
+
+  var SOCIALS = [
+    { k: "facebook", name: "Chez Brïm Restaurant Lomé", sub: "Page Facebook", desc: "Les publications et les actualités du restaurant.", cta: "Voir la page Facebook",
+      url: "https://www.facebook.com/61589059896903/posts/chezbr%C3%AFm-restaurantlome/122097772155301996/" },
+    { k: "instagram", name: "@chezbrim_restaurant", sub: "Instagram", desc: "Les photos des plats et de l'ambiance du resto.", cta: "Suivre sur Instagram",
+      url: "https://www.instagram.com/chezbrim_restaurant/" },
+    { k: "tiktok", name: "@chez_brim.3", sub: "TikTok", desc: "Les vidéos du restaurant.", cta: "Voir sur TikTok",
+      url: "https://www.tiktok.com/@chez_brim.3" }
+  ];
+
+  var TICKER = ["Burger", "Shawarma", "Poulet KFC", "Poisson braisé", "Djékoumé", "Pinon", "Attiéké", "Alloco", "Frites", "Salade Brïm", "Brïm cocktail"];
+
+  var DISHES = [
+    { img: "img/burger-poulet.jpg", alt: "Burger, frites et cuisse de poulet croustillant avec ketchup et piment en poudre",
+      name: "Combo burger, frites et poulet", desc: "Burger ou shawarma, frites et poulet KFC croustillant.", price: "3 000" + F, order: "Combo Burger + Frites + Poulet (3 000 F)" },
+    { img: "img/burger-planche.jpg", alt: "Planche avec burger, ailes de poulet, frites, sauces et une canette de Fanta",
+      name: "Burger et ailes de poulet", desc: "Burger généreux, ailes grillées, frites et sauces maison.", price: "Burger 1 000" + F, order: "Un burger avec ailes de poulet et frites" },
+    { img: "img/poisson-grille.jpg", alt: "Tilapia braisé avec citron, boule de couscous, alloco et salade",
+      name: "Tilapia braisé", desc: "Poisson braisé, citron, alloco et accompagnement au choix.", price: "Dès 3 000" + F, order: "Un tilapia braisé avec alloco" },
+    { img: "img/poisson-alloco.jpg", alt: "Riz au gras, poisson frit, alloco et salade au mayonnaise",
+      name: "Poisson frit, riz et alloco", desc: "Poisson frit bien doré, riz au gras, alloco et salade.", price: "Poisson 1 000" + F, order: "Un plat de poisson frit avec riz et alloco" },
+    { img: "img/frites-poulet.jpg", alt: "Assiette de frites avec poulet croustillant, ketchup et piment en poudre",
+      name: "Frites et poulet croustillant", desc: "Frites dorées, poulet KFC et piment en poudre.", price: "2 000" + F, order: "Frites + poulet (2 000 F)" }
+  ];
+
+  var MENU = [
+    { cat: "Fast-food", short: "Fast-food", items: [
+      ["Combo burger ou chawarma", "avec frites et poulet", "3 000" + F],
+      ["Frites poulet ou poisson", "", "2 000" + F],
+      ["Alloco poulet ou poisson", "", "2 000" + F],
+      ["Burger", "", "1 000" + F],
+      ["Shawarma", "", "1 000" + F],
+      ["Panini", "", "1 500" + F]
+    ]},
+    { cat: "Djékoumé / Pinon", short: "Djékoumé / Pinon", items: [
+      ["Djinkume", "", "1 500 · 3 000 · 5 500" + F],
+      ["Pinon", "poisson chinchard", "1 500" + F],
+      ["Pinon sifö", "poisson tilapia", "3 500 à 10 000" + F],
+      ["Pinon poulet", "", "1 500 · 3 000 · 5 500" + F]
+    ]},
+    { cat: "Pâtes", short: "Pâtes", items: [
+      ["Spaghetti R/B", "", "1 000" + F],
+      ["Spaghetti Brïm R/B", "", "1 500" + F]
+    ]},
+    { cat: "Viande, poisson, volaille", short: "Viandes et poissons", items: [
+      ["Poulet mayo", "", "1 000" + F],
+      ["Poisson chinchard", "", "1 000" + F],
+      ["Tilapia", "", "3 000 à 9 000" + F],
+      ["Poulet KFC", "", "1 000" + F],
+      ["Poulet demi", "", "2 500" + F],
+      ["Poulet entier", "", "5 000" + F],
+      ["Cuisse de poulet", "", "1 000" + F],
+      ["Saucisse", "", "150" + F]
+    ]},
+    { cat: "Attiéké / Riz / Couscous / Salade", short: "Attiéké et riz", items: [
+      ["Attiéké alloco tilapia", "", "3 500 à 10 000" + F],
+      ["Attiéké alloco poisson", "", "1 000" + F],
+      ["Attiéké alloco G-poisson", "", "1 500" + F],
+      ["Attiéké alloco poulet mayo", "", "2 000" + F],
+      ["Attiéké alloco poulet", "", "1 500" + F],
+      ["Riz cantonnais", "poulet ou poisson", "2 000" + F],
+      ["Riz au gras salade", "poulet ou poisson", "2 000" + F],
+      ["Couscous salade", "poulet ou poisson", "2 000" + F],
+      ["Salade Brïm", "", "2 000" + F]
+    ]},
+    { cat: "Accompagnements", short: "Accompagnements", items: [
+      ["Riz au gras", "", "1 000" + F],
+      ["Frites", "", "1 000" + F],
+      ["Alloco", "", "1 000" + F],
+      ["Couscous", "", "1 000" + F],
+      ["Boule de pinon", "", "500" + F],
+      ["Attiéké", "", "500" + F],
+      ["Akpan", "", "100" + F],
+      ["Djinkume", "", "500" + F]
+    ]},
+    { cat: "Boissons", short: "Boissons", items: [
+      ["Eau 0,5 L", "", "200" + F],
+      ["Canettes", "Malta, cocktail", "700" + F],
+      ["Canettes sucrées", "", "500" + F],
+      ["Bières GM", "", "1 000" + F],
+      ["Bières PM", "", "500" + F],
+      ["Sucrées GM", "", "1 000" + F],
+      ["Sucrées PM", "", "500" + F],
+      ["Brïm cocktail", "", "1 000" + F]
+    ]}
+  ];
+
+  function waLink(text) { return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  // Bandeau défilant (liste doublée pour une boucle continue)
+  var track = document.getElementById("track");
+  TICKER.concat(TICKER).forEach(function (t) { track.appendChild(el("span", "", t)); });
+
+  // Plats
+  var dishBox = document.getElementById("dishes");
+  DISHES.forEach(function (d, i) {
+    var card = el("article", "dish rv");
+    card.style.setProperty("--d", (i % 3) * 90 + "ms");
+    var ph = el("div", "ph");
+    var img = el("img");
+    img.src = d.img; img.alt = d.alt; img.width = 382; img.height = 510; img.loading = "lazy";
+    ph.appendChild(img);
+    ph.appendChild(el("span", "tag", d.price));
+    var body = el("div", "dish-body");
+    body.appendChild(el("h3", "", d.name));
+    body.appendChild(el("p", "", d.desc));
+    var a = el("a", "btn btn-ghost btn-sm btn-block");
+    a.innerHTML = WA_ICON + "<span>Commander</span>";
+    a.setAttribute("data-wa", "");
+    a.setAttribute("data-msg", "Bonjour Chez Brïm, je voudrais commander : " + d.order + ".");
+    a.target = "_blank"; a.rel = "noopener";
+    body.appendChild(a);
+    card.appendChild(ph); card.appendChild(body);
+    dishBox.appendChild(card);
+  });
+
+  // Menu et filtres
+  var menuBox = document.getElementById("menu-grid");
+  var cats = [];
+  MENU.forEach(function (c, i) {
+    var box = el("div", "cat rv");
+    box.style.setProperty("--d", (i % 3) * 80 + "ms");
+    box.appendChild(el("h3", "", c.cat));
+    var ul = el("ul");
+    c.items.forEach(function (it) {
+      var li = el("li");
+      var name = el("span", "name", it[0]);
+      if (it[1]) name.appendChild(el("small", "", it[1]));
+      li.appendChild(name);
+      li.appendChild(el("span", "p", it[2]));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    menuBox.appendChild(box);
+    cats.push({ node: box, cat: c.cat });
+  });
+  var chipBox = document.getElementById("chips");
+  var chipBtns = [];
+  function setFilter(label) {
+    chipBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-label") === label ? "true" : "false"); });
+    cats.forEach(function (c) {
+      var show = label === "all" || c.cat === label;
+      c.node.hidden = !show;
+      c.node.classList.remove("in");
+      if (show && label !== "all") { void c.node.offsetWidth; c.node.classList.add("in"); }
+    });
+  }
+  [{ label: "all", text: "Tout" }].concat(MENU.map(function (c) { return { label: c.cat, text: c.short }; })).forEach(function (o, i) {
+    var b = el("button", "chip", o.text);
+    b.type = "button"; b.setAttribute("data-label", o.label); b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.addEventListener("click", function () { setFilter(o.label); });
+    chipBox.appendChild(b); chipBtns.push(b);
+  });
+
+  // Réseaux sociaux
+  var socBox = document.getElementById("social-grid");
+  var fIcons = document.getElementById("ficons");
+  SOCIALS.forEach(function (s, i) {
+    var card = el("article", "soc rv " + s.k);
+    card.style.setProperty("--d", i * 100 + "ms");
+    card.innerHTML =
+      '<div class="soc-top"><div class="avatar"><img src="img/logo.png" alt="Logo de la page ' + s.sub + ' de Chez Brïm" width="72" height="72" loading="lazy"><span class="badge">' + ICONS[s.k] + '</span></div>' +
+      '<div class="soc-id"><strong></strong><span></span></div></div><p></p>';
+    card.querySelector("strong").textContent = s.name;
+    card.querySelector(".soc-id span").textContent = s.sub;
+    card.querySelector("p").textContent = s.desc;
+    var a = el("a", "btn btn-ghost btn-sm btn-block");
+    a.href = s.url; a.target = "_blank"; a.rel = "noopener";
+    a.innerHTML = "<span></span>" + ARROW;
+    a.querySelector("span").textContent = s.cta;
+    card.appendChild(a);
+    socBox.appendChild(card);
+
+    var f = el("a");
+    f.href = s.url; f.target = "_blank"; f.rel = "noopener"; f.setAttribute("aria-label", s.sub);
+    f.innerHTML = ICONS[s.k];
+    fIcons.appendChild(f);
+  });
+
+  // Liens WhatsApp
+  document.querySelectorAll("[data-wa]").forEach(function (a) {
+    a.href = waLink(a.getAttribute("data-msg") || "Bonjour Chez Brïm");
+  });
+
+  // En-tête: ombre au défilement et menu mobile
+  var hdr = document.getElementById("hdr");
+  function onScroll() { hdr.classList.toggle("scrolled", window.scrollY > 8); }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  var burger = document.getElementById("burger");
+  var panel = document.getElementById("panel");
+  function setPanel(open) {
+    panel.hidden = !open;
+    burger.setAttribute("aria-expanded", open ? "true" : "false");
+    burger.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+  }
+  burger.addEventListener("click", function () { setPanel(panel.hidden); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") setPanel(false); });
+
+  // Défilement doux vers les sections
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("a[data-scroll]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var t = document.getElementById(a.getAttribute("href").slice(1));
+      if (!t) return;
+      e.preventDefault();
+      setPanel(false);
+      t.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
+  });
+
+  // Apparition au défilement (les éléments restent lisibles, ils glissent simplement en place)
+  if (!reduce && "IntersectionObserver" in window) {
+    var vh = window.innerHeight;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var n = en.target;
+        n.classList.remove("rv-pre");
+        io.unobserve(n);
+        setTimeout(function () { n.style.removeProperty("--d"); }, 1200);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    document.querySelectorAll(".rv").forEach(function (n) {
+      if (n.getBoundingClientRect().top > vh) { n.classList.add("rv-pre"); io.observe(n); }
+    });
+  }
+
+  // Copier le numéro
+  var copyBtn = document.getElementById("copy");
+  copyBtn.addEventListener("click", function () {
+    var num = document.getElementById("number");
+    function done() { copyBtn.textContent = "Numéro copié"; setTimeout(function () { copyBtn.textContent = "Copier le numéro"; }, 2000); }
+    function select() {
+      var r = document.createRange(); r.selectNodeContents(num);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      copyBtn.textContent = "Numéro sélectionné";
+    }
+    try { navigator.clipboard.writeText(num.textContent).then(done, select); } catch (err) { select(); }
+  });
+</script>
